@@ -1,0 +1,66 @@
+name: Build & Deploy (GetX + Riverpod)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: بناء نسخة GetX
+        working-directory: getx_counter
+        run: |
+          flutter create . --platforms=web --project-name getx_counter
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test
+          flutter build web --release --base-href "/${{ github.event.repository.name }}/getx/"
+
+      - name: بناء نسخة Riverpod
+        working-directory: riverpod_counter
+        run: |
+          flutter create . --platforms=web --project-name riverpod_counter
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test
+          flutter build web --release --base-href "/${{ github.event.repository.name }}/riverpod/"
+
+      - name: تجميع الموقع
+        run: |
+          mkdir -p public/getx public/riverpod
+          cp site/index.html public/index.html
+          cp preview/preview.html public/preview.html
+          cp -r getx_counter/build/web/. public/getx/
+          cp -r riverpod_counter/build/web/. public/riverpod/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

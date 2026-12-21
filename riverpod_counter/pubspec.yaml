@@ -1,0 +1,19 @@
+name: riverpod_counter
+description: العداد التفاعلي مع المؤقت وتحليل دورة الحياة باستخدام Riverpod 2.x
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.5.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

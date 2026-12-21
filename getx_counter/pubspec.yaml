@@ -1,0 +1,19 @@
+name: getx_counter
+description: العداد التفاعلي مع المؤقت وتحليل دورة الحياة باستخدام GetX
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  get: ^4.6.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

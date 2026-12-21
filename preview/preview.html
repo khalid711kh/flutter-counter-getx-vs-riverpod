@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>معاينة - العداد التفاعلي (GetX / Riverpod)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--p:#7F5AF0;--s:#2CB1BC;--gold:#FFC857;--ok:#2ECC71;--danger:#FF5C7A;--pa:127,90,240}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#0F0C29;color:#fff;
+ font-family:Roboto,"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;font-size:14px}
+button{font-family:inherit;cursor:pointer}
+.bg{position:fixed;inset:0;background:linear-gradient(to bottom left,#0F0C29,#302B63,#1B1A3A)}
+.orb{position:fixed;border-radius:50%;pointer-events:none}
+.page{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px 18px 90px}
+.col{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center}
+.badge{padding:7px 16px;border-radius:30px;background:linear-gradient(to bottom left,var(--p),var(--s));font-weight:800;letter-spacing:1.2px;direction:ltr;
+ box-shadow:0 0 22px rgba(var(--pa),.47)}
+h1{font-size:28px;font-weight:800;margin:14px 0 0;line-height:1.2;text-align:center}
+.sub{font-size:14px;line-height:1.6;color:rgba(255,255,255,.65);margin:6px 0 0;text-align:center}
+.cards{width:100%;margin-top:20px;display:flex;flex-direction:column;gap:16px}
+.card{width:100%;padding:20px;border-radius:28px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.157);
+ -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.credit{margin-top:22px;font-size:12px;color:rgba(255,255,255,.37)}
+/* counter */
+.cnt{height:110px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.num{font-size:88px;line-height:1.2;font-weight:800;direction:ltr;
+ background:linear-gradient(to bottom left,var(--p),var(--s));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.num.pop{animation:pop .26s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.steps{display:flex;align-items:center;justify-content:center;margin-top:8px}
+.steps .lb{color:rgba(255,255,255,.67);margin-inline-end:12px}
+.chip{margin:0 4px;padding:9px 18px;border-radius:20px;background:rgba(255,255,255,.078);border:1px solid rgba(255,255,255,.157);color:#fff;font-weight:700;direction:ltr;transition:all .2s}
+.chip.on{background:linear-gradient(to bottom left,var(--p),var(--s));border-color:transparent}
+.ctrl{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:22px}
+.rb{border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(255,255,255,.086);border:1px solid rgba(255,255,255,.176);transition:filter .1s,transform .1s}
+.rb:active{filter:brightness(1.3);transform:scale(.94)}
+.rb.f{border:0;background:linear-gradient(to bottom left,var(--p),var(--s));box-shadow:0 8px 20px rgba(var(--pa),.47)}
+/* timer */
+.tm{font-size:54px;font-weight:700;direction:ltr;text-align:center;font-variant-numeric:tabular-nums;line-height:1.2}
+.st{display:flex;align-items:center;justify-content:center;margin-top:6px;color:rgba(255,255,255,.745);font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.38);margin-inline-end:8px;transition:all .25s}
+.dot.on{background:var(--ok);box-shadow:0 0 10px rgba(46,204,113,.6)}
+.hint{text-align:center;color:rgba(255,255,255,.55);font-size:12.5px;line-height:1.6;margin:6px 0 16px}
+.brow{display:flex;gap:12px}
+.gb,.sb{height:54px;border-radius:18px;font-size:15.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;transition:filter .1s,transform .1s}
+.gb:active,.sb:active{filter:brightness(1.15);transform:scale(.99)}
+.gb{border:0;color:#fff;background:linear-gradient(to bottom left,var(--p),var(--s));box-shadow:0 7px 20px rgba(var(--pa),.4)}
+.gb.gold{background:linear-gradient(to right,#FFC857,#FF9F43)}
+.sb{background:rgba(var(--c),.086);border:1px solid rgba(var(--c),.275);color:rgb(var(--c));font-size:14.5px}
+.fx3{flex:3}.fx2{flex:2}
+/* app state */
+.as{display:flex;align-items:center;gap:10px;padding:0}
+.as .t{font-weight:600;color:rgba(255,255,255,.78)}
+.as .pill{margin-inline-start:auto;padding:6px 12px;border-radius:20px;font-weight:800;font-size:13px;border:1px solid}
+/* log */
+.lh{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800;margin-bottom:12px}
+.lv{height:280px;overflow-y:auto;border-radius:18px;background:rgba(0,0,0,.235);border:1px solid rgba(255,255,255,.098);padding:12px}
+.lv .empty{height:100%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.47)}
+.lr{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.lr:last-child{border-bottom:0}
+.lr:first-child{padding-top:0}
+.ld{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none}
+.lt{font-size:11.5px;color:rgba(255,255,255,.47);direction:ltr;line-height:1.7;flex:none}
+.ls{font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:8px;direction:ltr;flex:none;line-height:1.5}
+.lm{font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.84);flex:1}
+.lb2{display:flex;gap:12px;margin-top:14px}
+/* info */
+.ih{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800;margin-bottom:12px}
+.ii{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.ii:last-child{margin-bottom:0}
+.ic{flex:none;padding:3px 8px;border-radius:8px;background:rgba(255,200,87,.118);color:var(--gold);font:800 12px/1.5 ui-monospace,Menlo,Consolas,monospace;direction:ltr}
+.it{font-size:13px;line-height:1.55;color:rgba(255,255,255,.78)}
+/* home + back */
+.backrow{width:100%;height:48px;display:none;align-items:center}
+.backrow.on{display:flex}
+.bk{width:48px;height:48px;border:0;background:transparent;color:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;border-radius:50%}
+.bk svg{transform:scaleX(-1)}
+.bk:active{background:rgba(255,255,255,.1)}
+.step{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start}
+.step:last-child{margin-bottom:0}
+.step .n{width:26px;height:26px;border-radius:50%;background:linear-gradient(to bottom left,var(--p),var(--s));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
+.step .t{padding-top:3px;font-size:13.5px;line-height:1.55;color:rgba(255,255,255,.8)}
+/* preview bar (خاص بالمعاينة فقط) */
+#pv{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;display:flex;gap:6px;padding:6px;border-radius:30px;
+ background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.15);font-size:12.5px;white-space:nowrap}
+#pv button{border:0;background:transparent;color:rgba(255,255,255,.7);padding:8px 14px;border-radius:22px;font-weight:700;font-size:12.5px}
+#pv button.on{background:linear-gradient(to bottom left,var(--p),var(--s));color:#fff}
+#pv .sep{width:1px;background:rgba(255,255,255,.2);margin:4px 2px}
+#pv button.bgb.on{background:var(--danger)}
+</style>
+</head>
+<body data-v="getx">
+<div class="bg"></div>
+<div class="orb" style="width:260px;height:260px;top:-80px;left:-60px;background:radial-gradient(circle,rgba(var(--pa),.47),rgba(var(--pa),0) 70%)"></div>
+<div class="orb" style="width:300px;height:300px;bottom:-100px;right:-70px;background:radial-gradient(circle,color-mix(in srgb,var(--s) 47%,transparent),transparent 70%)"></div>
+<div class="orb" style="width:120px;height:120px;top:300px;right:-40px;background:radial-gradient(circle,rgba(255,200,87,.47),rgba(255,200,87,0) 70%)"></div>
+
+<div class="page"><div class="col">
+ <div class="backrow" id="backrow"><button class="bk" id="bk" type="button"></button></div>
+ <div class="badge" id="badge">GetX</div>
+ <h1 id="ttl">العداد التفاعلي</h1>
+ <p class="sub" id="subt"></p>
+ <div class="cards" id="scr-home">
+  <div class="card">
+   <div class="ih" id="ih0"></div>
+   <div id="steps0"></div>
+  </div>
+  <button class="gb" id="open" type="button" style="width:100%"></button>
+  <div class="card">
+   <div class="lh" id="lh0"></div>
+   <div class="lv" id="lvh"></div>
+   <div class="lb2"><button class="sb fx2" id="clrh" type="button" style="--c:255,92,122"></button></div>
+  </div>
+  <div class="card"><div class="ih" id="ihh"></div><div id="itemsh"></div></div>
+ </div>
+ <div class="cards" id="scr-counter" style="display:none">
+  <!-- العداد -->
+  <div class="card">
+   <div class="cnt"><div class="num" id="num">0</div></div>
+   <div class="steps"><span class="lb">الخطوة</span><span id="steps"></span></div>
+   <div class="ctrl">
+    <button class="rb" id="dec" style="width:64px;height:64px"></button>
+    <button class="rb" id="rst" style="width:52px;height:52px"></button>
+    <button class="rb f" id="inc" style="width:64px;height:64px"></button>
+   </div>
+  </div>
+  <!-- المؤقت -->
+  <div class="card">
+   <div class="tm" id="tm">00:00</div>
+   <div class="st"><span class="dot" id="dot"></span><span id="stt">المؤقت متوقف</span></div>
+   <p class="hint">يزيد العداد تلقائياً كل ثانية بمقدار الخطوة، ويتوقف تلقائياً عند ذهاب التطبيق للخلفية.</p>
+   <div class="brow">
+    <button class="gb fx3" id="tog"></button>
+    <button class="sb fx2" id="trs" style="--c:255,255,255"></button>
+   </div>
+  </div>
+  <!-- حالة التطبيق -->
+  <div class="card" style="padding:16px"><div class="as" id="as"></div></div>
+  <!-- السجل -->
+  <div class="card">
+   <div class="lh" id="lh"></div>
+   <div class="lv" id="lv"></div>
+   <div class="lb2">
+    <button class="sb fx3" id="rec"></button>
+    <button class="sb fx2" id="clr"></button>
+   </div>
+  </div>
+  <!-- التحليل -->
+  <div class="card"><div class="ih" id="ih"></div><div id="items"></div></div>
+ </div>
+ <div class="credit">إعداد الطالب: خالد نصر الطهيف</div>
+</div></div>
+
+<div id="pv">
+ <button id="v-getx" class="on">GetX</button>
+ <button id="v-riverpod">Riverpod</button>
+ <span class="sep"></span>
+ <button id="bgbtn" class="bgb">محاكاة الخلفية</button>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const P={
+ remove:"M19 13H5v-2h14v2z",add:"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
+ refresh:"M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z",
+ pause:"M6 19h4V5H6v14zm8-14v14h4V5h-4z",play:"M8 5v14l11-7z",
+ restart:"M12 5V2L8 6l4 4V7c3.31 0 6 2.69 6 6 0 2.97-2.17 5.43-5 5.91v2.02c3.95-.49 7-3.85 7-7.93 0-4.42-3.58-8-8-8zm-6 8c0-1.65.67-3.15 1.76-4.24L6.34 7.34C4.9 8.79 4 10.79 4 13c0 4.08 3.05 7.44 7 7.93v-2.02c-2.83-.48-5-2.94-5-5.91z",
+ phone:"M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z",
+ timeline:"M23 8c0 1.1-.9 2-2 2-.18 0-.35-.02-.51-.07l-3.56 3.55c.05.16.07.34.07.52 0 1.1-.9 2-2 2s-2-.9-2-2c0-.18.02-.36.07-.52l-2.55-2.55c-.16.05-.34.07-.52.07s-.36-.02-.52-.07l-4.55 4.56c.05.16.07.33.07.51 0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2c.18 0 .35.02.51.07l4.56-4.55C8.02 9.36 8 9.18 8 9c0-1.1.9-2 2-2s2 .9 2 2c0 .18-.02.36-.07.52l2.55 2.55c.16-.05.34-.07.52-.07s.36.02.52.07l3.55-3.56C19.02 8.35 19 8.18 19 8c0-1.1.9-2 2-2s2 .9 2 2z",
+ renew:"M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z",
+ sweep:"M15 16h4v2h-4zm0-8h7v2h-7zm0 4h6v2h-6zM3 18c0 1.1.9 2 2 2h6c1.1 0 2-.9 2-2V8H3v10zM14 5h-3l-1-1H6L5 5H2v2h12z",
+ flag:"M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z",
+ timer:"M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42C16.07 4.74 14.12 4 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z",
+ backios:"M11.67 3.87L9.9 2.1 0 12l9.9 9.9 1.77-1.77L3.54 12z",
+ book:"M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"
+};
+const ic=(n,s=24,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}"><path d="${P[n]}"/></svg>`;
+
+/* ===== إعدادات كل نسخة ===== */
+const CFG={
+ getx:{badge:'GetX',homeItems:[['onInit()','تُستدعى فور إنشاء المتحكم (عبر Binding عند فتح الشاشة) وقبل بناء الواجهة.'],['onReady()','بعد رسم أول إطار: مناسبة لطلبات الشبكة والحركات الأولية.'],['onClose()','عند مغادرة الشاشة يحذف GetX المتحكم تلقائياً فنلغي Timer ونزيل المراقب.'],['Obx','يراقب المتغيرات .obs داخله فقط، فيُعاد بناء الجزء المتأثر وحده.'],['Observer','WidgetsBindingObserver يعطي resumed/inactive/paused/hidden/detached.']],steps:['افتح شاشة العداد: يُنشأ المتحكم فيظهر onInit ثم onReady.','شغّل المؤقت ثم أرسل التطبيق للخلفية وعُد: سيتوقف ويستأنف تلقائياً.','ارجع بزر الرجوع: يُحذف المتحكم فيظهر onClose هنا في السجل.'],homeSub:'أنشئ المتحكم وأتلفه بالتنقل بين الشاشات، وراقب الأحداث مباشرة',sub:'GetxController + Obx — تحكم كامل، مؤقت قابل للإيقاف، وتحليل حيّ لدورة الحياة',
+  title:'تحليل دورة حياة GetX',
+  init:['onInit','تم إنشاء المتحكم وتسجيل مراقب حالة التطبيق'],
+  ready:['onReady','الواجهة جاهزة (بعد أول إطار)'],
+  close:['onClose','تم إلغاء المؤقت وإزالة المراقب وحذف المتحكم'],
+  items:[['onInit()','تُستدعى فور Get.put قبل بناء الواجهة: نهيّئ الحالة ونسجّل مراقب حالة التطبيق.'],
+   ['onReady()','بعد رسم أول إطار: مناسبة لطلبات الشبكة والحركات الأولية.'],
+   ['onClose()','عند حذف المتحكم (Get.delete أو مغادرة المسار): نلغي Timer ونزيل المراقب لمنع التسريب.'],
+   ['Obx','يراقب المتغيرات .obs داخله فقط، فيُعاد بناء الجزء المتأثر وحده.'],
+   ['Observer','WidgetsBindingObserver يعطي resumed/inactive/paused/hidden/detached لإيقاف المؤقت في الخلفية.']]},
+ riverpod:{badge:'Riverpod 2.x',homeItems:[['build()','تُستدعى عند أول قراءة للمزوّد (≈ onInit) وتُعاد بعد ref.invalidate؛ تُرجع الحالة الابتدائية.'],['postFrame','لا يوجد onReady؛ نستخدم addPostFrameCallback للتنفيذ بعد أول إطار.'],['autoDispose','عند مغادرة الشاشة لا يبقى مستمع فيُتلف المزوّد تلقائياً وتُنفَّذ ref.onDispose.'],['ref.watch / select','يعيد بناء الـConsumerWidget عند تغيّر الحالة؛ select يحصر ذلك بالجزء المطلوب.'],['Observer','WidgetsBindingObserver داخل Notifier يعطي resumed/inactive/paused/hidden/detached.']],steps:['افتح شاشة العداد: يُنشأ المزوّد فيظهر build() ثم postFrame.','شغّل المؤقت ثم أرسل التطبيق للخلفية وعُد: سيتوقف ويستأنف تلقائياً.','ارجع بزر الرجوع: يُتلف المزوّد (autoDispose) فيظهر ref.onDispose هنا في السجل.'],homeSub:'أنشئ المزوّد وأتلفه بالتنقل بين الشاشات، وراقب الأحداث مباشرة',sub:'Notifier + ConsumerWidget — تحكم كامل، مؤقت قابل للإيقاف، وتحليل حيّ لدورة الحياة',
+  title:'تحليل دورة حياة Riverpod',
+  init:['build()','تم إنشاء الحالة الابتدائية وتسجيل مراقب حالة التطبيق'],
+  ready:['postFrame','الواجهة جاهزة (بعد أول إطار) ≈ onReady'],
+  close:['ref.onDispose','تم إلغاء المؤقت وإزالة المراقب وإتلاف المزوّد'],
+  items:[['build()','تُستدعى عند أول قراءة للمزوّد (≈ onInit) وتُعاد بعد ref.invalidate؛ تُرجع الحالة الابتدائية.'],
+   ['postFrame','لا يوجد onReady؛ نستخدم addPostFrameCallback للتنفيذ بعد أول إطار.'],
+   ['ref.onDispose','تُنفَّذ عند إتلاف المزوّد (≈ onClose): نلغي Timer ونزيل المراقب. وautoDispose يُتلفه عند مغادرة الشاشة.'],
+   ['ref.watch / select','يعيد بناء الـConsumerWidget عند تغيّر الحالة؛ select يحصر ذلك بالجزء المطلوب فقط.'],
+   ['Observer','WidgetsBindingObserver داخل Notifier يعطي حالات التطبيق لإيقاف المؤقت في الخلفية.']]}
+};
+const kcol=k=>({controller:'var(--p)',app:'var(--s)',timer:'#FFC857',user:'#2ECC71'}[k]);
+
+/* ===== الحالة ===== */
+let ver='getx',screen='home',S=null,logs=[],timerId=null,inBg=false,lastCount=null;
+const two=n=>String(n).padStart(2,'0');
+function log(kind,source,msg){
+ const d=new Date();
+ logs.unshift({t:`${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`,kind,source,msg});
+ if(logs.length>60)logs.pop();
+ renderLog();
+}
+function freshState(){return{count:0,step:1,seconds:0,running:false,appState:null,resumeAfterBg:false}}
+
+/* ===== دورة الحياة ===== */
+function create(){ // onInit / build
+ S=freshState();const c=CFG[ver];
+ log('controller',c.init[0],c.init[1]);
+ requestAnimationFrame(()=>setTimeout(()=>{ if(S&&!S.__dead) log('controller',c.ready[0],c.ready[1]) },50));
+ renderAll();
+}
+function destroy(){ // onClose / ref.onDispose
+ const c=CFG[ver];
+ clearInterval(timerId);timerId=null;S.__dead=true;
+ log('controller',c.close[0],c.close[1]);
+}
+function recreate(){destroy();create()}
+function openCounter(){screen='counter';create();setScreen()}
+function backHome(){destroy();S=null;inBg=false;syncBgBtn();screen='home';setScreen()}
+function setScreen(){
+ const c=CFG[ver];
+ $('scr-home').style.display=screen==='home'?'':'none';
+ $('scr-counter').style.display=screen==='counter'?'':'none';
+ $('backrow').classList.toggle('on',screen==='counter');
+ $('ttl').textContent=screen==='home'?'مختبر دورة الحياة':'العداد التفاعلي';
+ $('subt').textContent=screen==='home'?c.homeSub:c.sub;
+ window.scrollTo(0,0);
+}
+
+/* ===== العداد ===== */
+const inc=()=>{S.count+=S.step;log('user','زيادة','القيمة = '+S.count);renderCounter()};
+const dec=()=>{S.count-=S.step;log('user','إنقاص','القيمة = '+S.count);renderCounter()};
+const rst=()=>{S.count=0;log('user','تصفير','تمت إعادة العداد إلى 0');renderCounter()};
+const setStep=v=>{S.step=v;log('user','الخطوة','أصبحت الخطوة = '+v);renderSteps()};
+
+/* ===== المؤقت ===== */
+function startTimer(auto=false){
+ if(S.running)return;S.running=true;
+ timerId=setInterval(()=>{S.seconds++;S.count+=S.step;renderCounter();renderTimer()},1000);
+ log('timer','Timer',auto?'استئناف تلقائي بعد العودة للواجهة':`بدأ المؤقت (+${S.step} كل ثانية)`);
+ renderTimer();
+}
+function pauseTimer(auto=false){
+ if(!S.running)return;
+ clearInterval(timerId);timerId=null;S.running=false;
+ log('timer','Timer',auto?'إيقاف تلقائي لأن التطبيق ذهب للخلفية':'تم إيقاف المؤقت مؤقتاً');
+ renderTimer();
+}
+const toggleTimer=()=>S.running?pauseTimer():startTimer();
+function resetTimer(){pauseTimer();S.seconds=0;log('timer','Timer','تمت إعادة ضبط المؤقت إلى 00:00');renderTimer()}
+
+/* ===== حالة التطبيق ===== */
+function lifecycle(state){
+ S.appState=state;
+ log('app','AppLifecycle','انتقل التطبيق إلى: '+state);
+ const bg=state==='paused'||state==='hidden';
+ if(bg&&S.running){S.resumeAfterBg=true;pauseTimer(true)}
+ else if(state==='resumed'&&S.resumeAfterBg){S.resumeAfterBg=false;startTimer(true)}
+ renderAppState();
+}
+function goBackground(){ if(!S||inBg)return;inBg=true;['inactive','hidden','paused'].forEach(lifecycle);syncBgBtn() }
+function comeBack(){ if(!S||!inBg)return;inBg=false;['hidden','inactive','resumed'].forEach(lifecycle);syncBgBtn() }
+function syncBgBtn(){const b=$('bgbtn');b.classList.toggle('on',inBg);b.textContent=inBg?'العودة للواجهة':'محاكاة الخلفية'}
+document.addEventListener('visibilitychange',()=>document.hidden?goBackground():comeBack());
+
+/* ===== الرسم ===== */
+function renderCounter(){
+ const n=$('num');n.textContent=S.count;
+ if(lastCount!==S.count){n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop');lastCount=S.count}
+}
+function renderSteps(){
+ $('steps').innerHTML=[1,5,10].map(o=>`<button class="chip${o===S.step?' on':''}" data-step="${o}">${o}</button>`).join('');
+}
+function renderTimer(){
+ $('tm').textContent=`${two(Math.floor(S.seconds/60))}:${two(S.seconds%60)}`;
+ $('dot').classList.toggle('on',S.running);
+ $('stt').textContent=S.running?'المؤقت يعمل':'المؤقت متوقف';
+ const b=$('tog'),want=S.running?'p':'s';
+ if(b.dataset.m!==want){
+  b.dataset.m=want;b.classList.toggle('gold',S.running);
+  b.innerHTML=S.running?`${ic('pause',22,'#fff')}<span>إيقاف مؤقت</span>`:`${ic('play',22,'#fff')}<span>بدء المؤقت</span>`;
+ }
+}
+const STATES={
+ resumed:['resumed · نشط','#2ECC71'],inactive:['inactive · غير نشط','#FFC857'],
+ paused:['paused · في الخلفية','#FF5C7A'],hidden:['hidden · مخفي','#FF5C7A'],detached:['detached · منفصل','#FF5C7A']};
+function renderAppState(){
+ const [label,col]=STATES[S.appState||'resumed'];
+ $('as').innerHTML=`${ic('phone',24,'rgba(255,255,255,.67)')}<span class="t">حالة التطبيق الآن</span>
+  <span class="pill" style="color:${col};border-color:${col}78;background:${col}23">${label}</span>`;
+}
+function renderLog(){
+ const html=!logs.length?'<div class="empty">لا توجد أحداث بعد</div>':logs.map(e=>{const c=kcol(e.kind);
+  return `<div class="lr"><span class="ld" style="background:${c}"></span><span class="lt">${e.t}</span>
+  <span class="ls" style="color:${c};background:color-mix(in srgb,${c} 14%,transparent)">${e.source}</span><span class="lm">${e.msg}</span></div>`}).join('');
+ $('lv').innerHTML=html;$('lvh').innerHTML=html;
+}
+function renderStatic(){
+ const c=CFG[ver];document.body.dataset.v=ver;
+ $('badge').textContent=c.badge;$('subt').textContent=c.sub;document.title='معاينة - العداد ('+c.badge+')';
+ $('dec').innerHTML=ic('remove',29);$('rst').innerHTML=ic('refresh',23);$('inc').innerHTML=ic('add',29);
+ $('trs').innerHTML=`${ic('restart',20)}<span>ضبط</span>`;
+ $('lh').innerHTML=`${ic('timeline',24,'var(--s)')}<span>سجل دورة الحياة (مباشر)</span>`;
+ $('rec').style.setProperty('--c','44,177,188');
+ $('rec').innerHTML=`${ic('renew',20)}<span>إتلاف وإعادة إنشاء</span>`;
+ $('clr').style.setProperty('--c','255,92,122');$('clr').innerHTML=`${ic('sweep',20)}<span>مسح</span>`;
+ $('ih').innerHTML=`${ic('book',24,'#FFC857')}<span>${c.title}</span>`;
+ $('items').innerHTML=c.items.map(i=>`<div class="ii"><span class="ic">${i[0]}</span><span class="it">${i[1]}</span></div>`).join('');
+ // لون زر الإتلاف = secondary الخاص بكل نسخة
+ $('bk').innerHTML=ic('backios',24);
+ $('ih0').innerHTML=`${ic('flag',24,'#FFC857')}<span>كيف تجرّب؟</span>`;
+ $('steps0').innerHTML=c.steps.map((t,i)=>`<div class="step"><span class="n">${i+1}</span><span class="t">${t}</span></div>`).join('');
+ $('open').innerHTML=`${ic('timer',22,'#fff')}<span>فتح شاشة العداد</span>`;
+ $('lh0').innerHTML=`${ic('timeline',24,'var(--s)')}<span>سجل دورة الحياة (مباشر)</span>`;
+ $('clrh').innerHTML=`${ic('sweep',20)}<span>مسح</span>`;
+ $('ihh').innerHTML=`${ic('book',24,'#FFC857')}<span>${c.title}</span>`;
+ $('itemsh').innerHTML=c.homeItems.map(i=>`<div class="ii"><span class="ic">${i[0]}</span><span class="it">${i[1]}</span></div>`).join('');
+ $('v-getx').classList.toggle('on',ver==='getx');$('v-riverpod').classList.toggle('on',ver==='riverpod');
+}
+function renderAll(){lastCount=null;renderStatic();renderCounter();renderSteps();$('tog').dataset.m='';renderTimer();renderAppState();renderLog()}
+
+/* ===== الأحداث ===== */
+$('inc').onclick=inc;$('dec').onclick=dec;$('rst').onclick=rst;
+$('tog').onclick=toggleTimer;$('trs').onclick=resetTimer;
+$('rec').onclick=recreate;$('open').onclick=openCounter;$('bk').onclick=backHome;$('clrh').onclick=()=>{logs=[];renderLog()};$('clr').onclick=()=>{logs=[];renderLog()};
+$('steps').addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(b)setStep(+b.dataset.step)});
+$('bgbtn').onclick=()=>inBg?comeBack():goBackground();
+function switchVer(v){
+ if(v===ver)return;
+ if(S){clearInterval(timerId);timerId=null;S.__dead=true}
+ S=null;ver=v;logs=[];inBg=false;syncBgBtn();screen='home';renderStatic();renderLog();setScreen();
+}
+$('v-getx').onclick=()=>switchVer('getx');
+$('v-riverpod').onclick=()=>switchVer('riverpod');
+
+renderStatic();renderLog();setScreen();
+</script>
+</body>
+</html>

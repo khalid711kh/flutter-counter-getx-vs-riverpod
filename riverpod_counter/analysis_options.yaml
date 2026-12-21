@@ -1,0 +1,12 @@
+# إعدادات التحليل: بدون حزم خارجية حتى لا يفشل المشروع على أي إصدار من فلاتر.
+analyzer:
+  errors:
+    deprecated_member_use: info
+    deprecated_member_use_from_same_package: info
+
+linter:
+  rules:
+    - avoid_print
+    - prefer_const_constructors
+    - prefer_const_declarations
+    - unnecessary_import
