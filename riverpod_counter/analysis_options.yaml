@@ -9,4 +9,3 @@ linter:
     - avoid_print
     - prefer_const_constructors
     - prefer_const_declarations
-    - unnecessary_import
