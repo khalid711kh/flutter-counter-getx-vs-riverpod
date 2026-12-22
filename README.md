@@ -1,83 +1,213 @@
-# ⏱️ العداد التفاعلي — GetX مقابل Riverpod 2.x
+<div align="center">
 
-نفس تطبيق **العداد التفاعلي** (تحكم كامل + مؤقت قابل للإيقاف + تحليل دورة الحياة) مُنفَّذ **مرتين كاملتين** بأسلوبين حديثين لإدارة الحالة.
+  # ⏱️ Flutter State Management & Lifecycle Lab
+  ### مقارنة شاملة وعملية بين GetX و Riverpod 2.x في فلاتر
 
-**إعداد الطالب:** خالد نصر الطهيف
+  [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
+  [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
+  [![GetX](https://img.shields.io/badge/GetX-4.6.6-8E44AD?style=for-the-badge&logo=flutter&logoColor=white)](https://pub.dev/packages/get)
+  [![Riverpod](https://img.shields.io/badge/Riverpod-2.x-00599C?style=for-the-badge&logo=flutter&logoColor=white)](https://riverpod.dev)
+  [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Live%20Demo-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://khalid711kh.github.io/flutter-counter-getx-vs-riverpod/)
+  [![License](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 
-| المجلد | الأسلوب | الحزمة |
+  <br />
+
+  [🌐 المعاينة المباشرة (Live Demo)](https://khalid711kh.github.io/flutter-counter-getx-vs-riverpod/) •
+  [📦 تطبيق GetX](getx_counter) •
+  [📦 تطبيق Riverpod](riverpod_counter) •
+  [🔬 المعاينة السريعة](preview/preview.html)
+
+</div>
+
+---
+
+## 📋 فهرس المحتويات
+
+- [📌 نبذة عن المشروع](#-نبذة-عن-المشروع)
+- [✨ المميزات الرئيسية](#-المميزات-الرئيسية)
+- [⚖️ مقارنة معمارية: GetX مقابل Riverpod 2.x](#️-مقارنة-معمارية-getx-مقابل-riverpod-2x)
+- [📁 هيكل المشروع](#-هيكل-المشروع)
+- [🚀 التشغيل الإعداد المحلي](#-التشغيل-الإعداد-المحلي)
+- [🧪 الاختبارات والجودة](#-الاختبارات-والجودة)
+- [🌐 النشر والتكامل المستمر (CI/CD)](#-النشر-والتكامل-المستمر-cicd)
+- [👤 إعداد وتطوير](#-إعداد-وتطوير)
+
+---
+
+## 📌 نبذة عن المشروع
+
+نفس تطبيق **العداد التفاعلي والمستجيب لدورة الحياة (Interactive Lifecycle-Aware Counter)** مُنفَّذ **مرتين كاملتين** بأسلوبين مختلفين ومنهجيتين حديثتين لإدارة الحالة في فلاتر:
+
+1. **`getx_counter/`**: يعتمد على `GetxController` + `Obx` ومحدد مواقع الخدمات التفاعلي الخفيف.
+2. **`riverpod_counter/`**: يعتمد على `Notifier` + `ConsumerWidget` + `autoDispose` مع النمط غير القابل للتعديل (Immutable State).
+
+> [!NOTE]
+> **التطابق التام للواجهة والسلوك:**
+> النسختان مطابقتان بنسبة 100% في التخطيط البصري، الألوان، الخطوط، الشاشات، والأداء. ملفات الـ Widgets و Models والـ Themes وحقول الواجهات **مطابقة حرفياً** في المجلدين، مما يجعل هذا المشروع مختبراً مثالياً للمقارنة البرمجية الصافية دون أي تأثر بتصميم الواجهة.
+
+---
+
+## ✨ المميزات الرئيسية
+
+### 📱 الشاشات والمكونات
+* **شاشة مختبر دورة الحياة (Home Page):**
+  * عرض خطوات التجربة العملية وإرشادات الاختبار.
+  * زر للانتقال إلى شاشة العداد والتنقل بين المسارات.
+  * **سجل الأحداث المباشر (Real-time Lifecycle Logger):** يوضح لحظة إنشاء وإتلاف وإعادة تعيين العناصر.
+  * قسم تحليل النتائج والفروق الجوهرية.
+* **شاشة العداد (Counter Page):**
+  * التحكم في العدّاد (زيادة / إنقاص / تصفير) مع تحديد خطوة العد (`1` / `5` / `10`).
+  * **مؤقت تلقائي قابل للإيقاف والضبط:** يزيد العداد كل ثانية مع تحكم كامل (تشغيل / إيقاف مؤقت / إعادة ضبط).
+  * **زر "إتلاف وإعادة إنشاء":** محاكاة تفريغ وإعادة بناء الحالة يدوياً لاختبار دورة الحياة.
+  * عرض حالة التطبيق الحالية من النظام (`Resumed` / `Paused` / `Inactive` / `Hidden` / `Detached`).
+
+### 🔬 تتبع دورة الحياة الحقيقية
+* عند الانتقال لشاشة العداد، يتم إنشاء المتحكم/المزود تلقائياً وترتيب الأحداث.
+* عند المغادرة أو الرجوع للشاشة الرئيسية، يتم **إتلاف الكائن فعلياً من الذاكرة** (`Get.delete` في GetX أو `autoDispose` / `onDispose` في Riverpod).
+* **إدارة موارد النظام:** يتم إيقاف المؤقت وإلغاء مراقب حالة التطبيق تلقائياً عند الإتلاف لتجنب تسريب الذاكرة (Memory Leaks).
+* **مراقبة حالة التطبيق:** يتفاعل التطبيق مع دورة حياة النظام في الخلفية؛ فيتوقف المؤقت عند تصغير التطبيق ويستأنف عند العودة تلقائياً.
+
+---
+
+## ⚖️ مقارنة معمارية: GetX مقابل Riverpod 2.x
+
+> [!IMPORTANT]
+> ملخص الفروق التقنية والمعمارية بين الإطارين بناءً على تنفيذ هذا المشروع:
+
+| المعيار / المرحلة | 🟣 GetX (`get`) | 🔹 Riverpod 2.x (`flutter_riverpod`) |
 |---|---|---|
-| [`getx_counter/`](getx_counter) | `GetxController` + `Obx` | `get` |
-| [`riverpod_counter/`](riverpod_counter) | `Notifier` + `ConsumerWidget` (Riverpod 2.x) | `flutter_riverpod` |
+| **نمط إدارة الحالة** | تفاعلي قابل للتعديل (Mutable Reactive / `RxInt`) | كائن غير قابل للتعديل (Immutable State / `CounterState`) |
+| **إنشاء الحالة** | `onInit()` عند استدعاء `Get.put` | `build()` عند أول قراءة للمزود |
+| **بعد أول إطار** | `onReady()` لتنفيذ العمليات بعد الرسم | استدعاء `WidgetsBinding.instance.addPostFrameCallback` |
+| **التخلي والإتلاف** | `onClose()` عند `Get.delete` أو مغادرة الصفحة | `ref.onDispose(...)` عند إلغاء المستمعين أو `invalidate` |
+| **إعادة الإنشاء** | `Get.delete` ثم إعادة `Get.put` | `ref.invalidate(provider)` (يعيد تنفيذ `build`) |
+| **الإتلاف التلقائي** | عبر الـ Bindings أو حذف المتحكم عند مغادرة الشاشة | `NotifierProvider.autoDispose` يتلف تلقائياً عند زوال المستمعين |
+| **إعادة بناء الواجهة** | `Obx` يتتبع متغيرات `.obs` داخله ضمناً | `ref.watch` / `ref.listen` داخل `ConsumerWidget` صراحة |
+| **حقن الاعتمادية** | `Get.find()` (Service Locator) | `ref.read` / `ref.watch` (حقن اعتماديات صريح ومُختبَر) |
+| **مراقبة النظام** | `with WidgetsBindingObserver` داخل المتحكم | `with WidgetsBindingObserver` داخل الـ Notifier |
 
-## ✅ تطابق النسختين
+---
 
-النسختان **متطابقتان** في الواجهة (نفس الألوان والتخطيط والنصوص والشاشات) وفي السلوك (نفس العدّاد والمؤقت والخلفية والسجل)، ولا يختلف سوى **طبقة إدارة الحالة** وشارة اسم الإطار أعلى الشاشة. الملفات التالية **مطابقة حرفياً** في المجلدين: `widgets/` و`models/` و`theme/`.
+## 📁 هيكل المشروع
 
-## ✨ مزايا التطبيق (في النسختين)
+```text
+flutter-counter-getx-vs-riverpod/
+├── .github/
+│   └── workflows/
+│       └── deploy.yml           # بناء ونشر تلقائي على GitHub Pages
+├── getx_counter/                # مشروع GetX الكامل
+│   ├── lib/
+│   │   ├── controllers/         # CounterController + LifecycleLogger
+│   │   ├── models/              # LogEntry data class
+│   │   ├── routes/              # AppRoutes
+│   │   ├── theme/               # AppTheme & Design System
+│   │   ├── views/               # HomePage & CounterPage
+│   │   └── widgets/             # Reusable Glassmorphism Components
+│   ├── test/                    # Unit & Widget Tests لـ GetX
+│   └── pubspec.yaml
+├── riverpod_counter/            # مشروع Riverpod 2.x الكامل
+│   ├── lib/
+│   │   ├── providers/           # CounterNotifier + LogNotifier + CounterState
+│   │   ├── models/              # LogEntry data class
+│   │   ├── routes/              # AppRoutes
+│   │   ├── theme/               # AppTheme & Design System
+│   │   ├── views/               # HomePage & CounterPage
+│   │   └── widgets/             # Reusable Glassmorphism Components
+│   ├── test/                    # Unit & Widget Tests لـ Riverpod
+│   └── pubspec.yaml
+├── preview/                     # معاينة الويب السريعة التفاعلية (HTML/JS)
+│   └── preview.html
+├── site/                        # الصفحة الرئيسية لبوابة المعاينة (GitHub Pages)
+│   └── index.html
+├── setup.bat                    # سكربت الإعداد التلقائي (Windows)
+├── run_getx.bat                 # سكربت تشغيل نسخة GetX
+├── run_riverpod.bat             # سكربت تشغيل نسخة Riverpod
+├── test_all.bat                 # سكربت تشغيل كافة الاختبارات
+└── README.md
+```
 
-**شاشتان:**
+---
 
-1. **الرئيسية (مختبر دورة الحياة):** شرح خطوات التجربة + زر فتح العداد + **سجل الأحداث المباشر** + التحليل.
-2. **العداد:** زيادة/إنقاص/تصفير مع **الخطوة** (1 / 5 / 10) + **مؤقت** يزيد العداد كل ثانية مع **بدء وإيقاف مؤقت وضبط** + حالة التطبيق + السجل + زر «إتلاف وإعادة إنشاء».
+## 🚀 التشغيل والإعداد المحلي
 
-**دورة الحياة الحقيقية:** فتح شاشة العداد ينشئ المتحكم/المزوّد، والرجوع منها **يتلفه فعلاً** (GetX: Binding يحذف المتحكم ← `onClose` · Riverpod: `autoDispose` ← `ref.onDispose`). السجل يبقى على الشاشة الرئيسية فترى الحدث بعد الرجوع.
+### 🖥️ باستخدام السكربتات التلقائية (Windows - الأسرع)
 
-**مراقبة حالة التطبيق** (`resumed / inactive / paused / hidden / detached`): يتوقف المؤقت تلقائياً في الخلفية ويستأنف عند العودة.
+1. **الإعداد الأولي:**
+   انقر مرتين على `setup.bat` (يقوم بتوليد مجلدات المنصات وتحميل الحزم لكلا المشروعين).
 
-**اختبارات:** اختبارات وحدة لمنطق العدّاد والمؤقت والخلفية ودورة الحياة + اختبار واجهة للتنقل (في كل مشروع داخل `test/`).
+2. **التشغيل:**
+   - لتشغيل نسخة **GetX**: انقر مرتين على `run_getx.bat`.
+   - لتشغيل نسخة **Riverpod**: انقر مرتين على `run_riverpod.bat`.
 
-## 🔬 تحليل دورة الحياة: مقارنة
+3. **تشغيل الاختبارات:**
+   انقر مرتين على `test_all.bat` لتشغيل كافة اختبارات الوحدة والواجهات في المجلدين.
 
-| المرحلة | GetX | Riverpod 2.x |
-|---|---|---|
-| إنشاء الحالة | `onInit()` عند `Get.put` | `build()` عند أول قراءة للمزوّد |
-| بعد أول إطار | `onReady()` | لا يوجد مقابل مباشر → `addPostFrameCallback` |
-| الإتلاف | `onClose()` عند `Get.delete` أو مغادرة المسار | `ref.onDispose(...)` عند `invalidate` أو خروج آخر مستمع (autoDispose) |
-| إعادة الإنشاء | `Get.delete` ثم `Get.put` | `ref.invalidate(provider)` ← يعيد `build()` |
-| الإتلاف التلقائي | Binding + `Get.lazyPut` يحذفه عند مغادرة الشاشة | `NotifierProvider.autoDispose` يتلفه عند زوال آخر مستمع |
-| إعادة بناء الواجهة | `Obx` يتتبع `.obs` داخله تلقائياً | `ref.watch` (و`select` لحصر التغيير) داخل `ConsumerWidget` |
-| الحالة | متغيرات تفاعلية قابلة للتعديل `RxInt` ... | كائن **غير قابل للتعديل** `CounterState` + `copyWith` |
-| الاعتمادية | `Get.find` (محدد مواقع خدمات) | `ref.read/watch` (حقن اعتمادية صريح ومُختبَر) |
-| مراقبة التطبيق | `with WidgetsBindingObserver` داخل المتحكم | `with WidgetsBindingObserver` داخل الـNotifier |
+---
 
-**ملاحظات تحليلية:**
-1. كلا الأسلوبين **يجب** أن ينظّف المؤقت والمراقب عند الإتلاف (`onClose` / `ref.onDispose`) وإلا حدث تسريب ذاكرة.
-2. في Riverpod لا يجوز تعديل مزوّد آخر أثناء `build` أو الإتلاف، لذلك يكتب السجل عبر `Future.microtask`.
-3. في Riverpod حقول الـNotifier لا تكون `late final` لأن `build` قد تُستدعى أكثر من مرة.
-4. `Obx` في GetX يفرض قراءة متغير `.obs` واحد على الأقل داخل الـbuilder.
+### 🛠️ التشغيل اليدوي (Manual Setup)
 
-## 👀 المعاينة
+إذا كنت تفضل استخدام أسطر الأوامر:
 
-افتح `preview/preview.html` في أي متصفح لتجربة النسختين (GetX / Riverpod) بدون تثبيت فلاتر، مع زر «محاكاة الخلفية» لرؤية إيقاف المؤقت التلقائي.
-
-## ▶️ التشغيل المحلي
-
-**ويندوز (الأسهل):** انقر مرتين على `setup.bat` مرة واحدة (يولّد مجلدات المنصات ويحمّل الحزم)، ثم `run_getx.bat` أو `run_riverpod.bat`. وللتحقق من كل شيء: `test_all.bat`.
-
-**يدوياً:**
-
+#### 1. تشغيل نسخة GetX:
 ```bash
-cd getx_counter        # أو riverpod_counter
-flutter create . --project-name getx_counter   # مرة واحدة (أو riverpod_counter)
+cd getx_counter
 flutter pub get
 flutter run
-flutter test           # الاختبارات
 ```
 
-> بعد `setup` ستظهر مجلدات `android/` و`web/`...؛ **أضفها إلى الـcommit** لتعمل النسخة المستنسخة مباشرة.
-
-## 🚀 الرفع على GitHub والنشر التلقائي
-
+#### 2. تشغيل نسخة Riverpod:
 ```bash
-git init
-git add .
-git commit -m "Counter app: GetX and Riverpod implementations"
-git branch -M main
-git remote add origin https://github.com/<USERNAME>/<REPO>.git
-git push -u origin main
+cd riverpod_counter
+flutter pub get
+flutter run
 ```
 
-ثم: **Settings → Pages → Source: GitHub Actions**. بعد انتهاء الـWorkflow:
+---
 
-- الصفحة الرئيسية: `https://<USERNAME>.github.io/<REPO>/`
-- GetX: `.../getx/`  ·  Riverpod: `.../riverpod/`
+## 🧪 الاختبارات والجودة
+
+يحتوي كلا المشروعين على تغطية اختبارية تشمل:
+
+* 🧠 **اختبارات الوحدة (Unit Tests):**
+  * اختبار منطق زيادة وإنقاص وتصفير العدّاد.
+  * اختبار خطوة العد التفاعلية.
+  * اختبار تشغيل وإيقاف وإعادة ضبط المؤقت.
+  * اختبار مراقبة وتسجيل دورة الحياة عند الإتلاف والبدء.
+* 👁️ **اختبارات الواجهات والتنقل (Widget Tests):**
+  * اختبار الانتقال بين شاشة المختبر الرئيسية وشاشة العداد.
+  * التاكد من ظهور وتحديث كروت السجل والـ Log.
+
+للتأكد من نجاح كل الاختبارات يدوياً:
+```bash
+cd getx_counter && flutter test
+cd ../riverpod_counter && flutter test
+```
+
+---
+
+## 🌐 النشر والتكامل المستمر (CI/CD)
+
+المشروع مجهز بالكامل بملف **GitHub Actions Workflow** يقع في `.github/workflows/deploy.yml`.
+
+عند إجراء أي `push` إلى الفرع الرئيسي `main`:
+1. يتم بناء تطبيق **GetX Web** تلقائياً.
+2. يتم بناء تطبيق **Riverpod Web** تلقائياً.
+3. يتم تجميع التطبيقين وبوابة المعاينة ونشرها على **GitHub Pages**.
+
+> **رابط المعاينة المباشرة للمشروع:**
+> 🔗 [https://khalid711kh.github.io/flutter-counter-getx-vs-riverpod/](https://khalid711kh.github.io/flutter-counter-getx-vs-riverpod/)
+
+---
+
+## 👤 إعداد وتطوير
+
+* **إعداد الطالب:** خالد نصر الطهيف
+* **الإشراف:** م. معاذ جابر
+* **الكلية/التخصص:** تقنية المعلومات - IT (المستوى الرابع / الترم الثاني)
+* **الترخيص:** هذا المشروع متاح تحت رخصة [MIT License](LICENSE).
+
+---
+
+<div align="center">
+  <sub>تم تطوير هذا المشروع كنموذج عملي لتوضيح أفضل الممارسات في إدارة الحالة ودورة الحياة في تطبيقات Flutter.</sub>
+</div>
